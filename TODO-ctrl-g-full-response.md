@@ -50,12 +50,10 @@ marker stays visible.
 
 ## Remaining checks
 
-- Live Ctrl-G test in a real session after a long reply. Headless tests have
-  passed: the session lookup from a process launched under `claude`, and
-  extraction of a 50-line, multi-message turn. Above all, confirm that the
-  native quote is the raw markdown, line for line. If Claude Code renders or
-  rewraps it, the staleness guard's last-line comparison never matches, and
-  the splice silently never fires.
+A live test on 2026-10-01 passed with a 60+ line reply that ended in a `-`
+bullet list. The native quote is therefore the raw markdown, and the
+last-line guard matches normal replies.
+
 - Whether `/clear` and `--resume` update `sessionId` in the registry
-  mid-process. If not, Ctrl-G after `/clear` would quote the pre-clear
-  session's last message.
+  mid-process. If they do not, the guard rejects the stale session's
+  message, so Ctrl-G after `/clear` falls back to the native truncated quote.

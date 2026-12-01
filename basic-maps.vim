@@ -5,12 +5,52 @@ nnoremap <C-k> <C-w>k
 nnoremap <C-l> <C-w>l
 
 " Better fold toggling
-" zA (not za): recursive toggle. Several fold-worthy treesitter nodes (e.g.
-" a function and its multi-line parameter list) start on the same line, so a
-" single-level za on that line almost always hits the innermost one instead
-" of the construct the cursor is actually on; zA toggles the whole nested
-" tree under the cursor as one unit and round-trips cleanly.
-nnoremap <space> zA
+" Toggles every fold that starts on the cursor line, and no other fold.
+" Several fold-worthy treesitter nodes (e.g. a function and its multi-line
+" parameter list) can start on the same line, so a single za would only hit
+" the innermost one. Native zA is no fix either: closing recursively also
+" closes every fold containing the line, so <space> on a VHDL process folded
+" the whole architecture. Opening recursively reopened inner folds the user
+" had closed on purpose. Scoping both directions to "folds starting here"
+" makes close and open exact inverses and keeps the inner folds' state.
+function! s:ToggleFoldHere() abort
+  let l:lnum = line('.')
+
+  " A closed fold places the cursor on its first line, so every closed fold
+  " still containing l:lnum after a zo also starts on l:lnum.
+  if foldclosed(l:lnum) != -1
+    while foldclosed(l:lnum) != -1
+      normal! zo
+    endwhile
+    return
+  endif
+
+  if foldlevel(l:lnum) == 0
+    return
+  endif
+  normal! zc
+
+  " zc on a closed fold closes the fold containing it. Climb while the closed
+  " fold still starts on l:lnum. Undo the one step that reaches a fold starting
+  " higher up. The foldlevel bound stops the loop at the top level, where zc
+  " is a no-op and foldclosed() would otherwise never change.
+  " Closing that enclosing fold scrolls its first line to the window top, and
+  " the zo undoing it does not scroll back. The view is therefore saved before
+  " every climbing zc and restored when the step is undone.
+  for _ in range(foldlevel(l:lnum) - 1)
+    if foldclosed(l:lnum) != l:lnum
+      break
+    endif
+    let l:view = winsaveview()
+    normal! zc
+    if foldclosed(l:lnum) != l:lnum
+      normal! zo
+      call winrestview(l:view)
+      break
+    endif
+  endfor
+endfunction
+nnoremap <silent> <space> <Cmd>call <SID>ToggleFoldHere()<CR>
 
 " Jump straight to a given fold level instead of toggling incrementally.
 " foldlevel is window-scoped, so setlocal (not set) keeps this from
