@@ -48,3 +48,6 @@ nnoremap ,zz :terminal<CR>
 " Copy whole file to clipboard
 " memo: Ctrl-A
 nnoremap ,ca mmggVG"+y`m
+
+" Insert a review comment above the current line
+nnoremap ,rc OREVIEW:<Esc><Plug>CommentaryLineA<Space>
