@@ -50,4 +50,18 @@ nnoremap ,zz :terminal<CR>
 nnoremap ,ca mmggVG"+y`m
 
 " Insert a review comment above the current line
-nnoremap ,rc OREVIEW:<Esc><Plug>CommentaryLineA<Space>
+"
+" The comment is built from 'commentstring' directly instead of toggling it
+" with Commentary. With 'formatoptions' containing 'o', `O` on a comment line
+" already inserts the comment leader, so a Commentary toggle would uncomment
+" the new line rather than comment it.
+function! s:InsertReviewComment() abort
+  let l:indent = matchstr(getline('.'), '^\s*')
+  let l:cms = empty(&commentstring) ? '%s' : &commentstring
+  let [l:left, l:right] = split(l:cms, '%s', 1)
+  let l:left = substitute(l:left, '\S\zs$', ' ', '')
+  call append(line('.') - 1, l:indent . l:left . 'REVIEW: ' . l:right)
+  call cursor(line('.') - 1, strlen(l:indent . l:left . 'REVIEW: ') + 1)
+  startinsert
+endfunction
+nnoremap ,rc <Cmd>call <SID>InsertReviewComment()<CR>
