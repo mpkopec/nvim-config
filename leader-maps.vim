@@ -60,8 +60,16 @@ function! s:InsertReviewComment() abort
   let l:cms = empty(&commentstring) ? '%s' : &commentstring
   let [l:left, l:right] = split(l:cms, '%s', 1)
   let l:left = substitute(l:left, '\S\zs$', ' ', '')
+  let l:right = substitute(l:right, '^\ze\S', ' ', '')
   call append(line('.') - 1, l:indent . l:left . 'REVIEW: ' . l:right)
   call cursor(line('.') - 1, strlen(l:indent . l:left . 'REVIEW: ') + 1)
-  startinsert
+  " A normal-mode cursor cannot rest past the last character, so with no
+  " closing marker the cursor is pulled back onto the trailing space and a
+  " plain startinsert would type in front of it.
+  if empty(l:right)
+    startinsert!
+  else
+    startinsert
+  endif
 endfunction
 nnoremap ,rc <Cmd>call <SID>InsertReviewComment()<CR>
