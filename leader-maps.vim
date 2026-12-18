@@ -49,7 +49,7 @@ nnoremap ,zz :terminal<CR>
 " memo: Ctrl-A
 nnoremap ,ca mmggVG"+y`m
 
-" Insert a review comment above (,Rc) or below (,rc) the current line
+" Insert a review comment above (,rC) or below (,rc) the current line
 "
 " The comment is built from 'commentstring' directly instead of toggling it
 " with Commentary. With 'formatoptions' containing 'o', `o`/`O` on a comment
@@ -74,4 +74,4 @@ function! s:InsertReviewComment(above) abort
   endif
 endfunction
 nnoremap ,rc <Cmd>call <SID>InsertReviewComment(0)<CR>
-nnoremap ,Rc <Cmd>call <SID>InsertReviewComment(1)<CR>
+nnoremap ,rC <Cmd>call <SID>InsertReviewComment(1)<CR>
