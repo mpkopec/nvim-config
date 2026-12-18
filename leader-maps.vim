@@ -49,20 +49,21 @@ nnoremap ,zz :terminal<CR>
 " memo: Ctrl-A
 nnoremap ,ca mmggVG"+y`m
 
-" Insert a review comment above the current line
+" Insert a review comment above (,Rc) or below (,rc) the current line
 "
 " The comment is built from 'commentstring' directly instead of toggling it
-" with Commentary. With 'formatoptions' containing 'o', `O` on a comment line
-" already inserts the comment leader, so a Commentary toggle would uncomment
-" the new line rather than comment it.
-function! s:InsertReviewComment() abort
+" with Commentary. With 'formatoptions' containing 'o', `o`/`O` on a comment
+" line already inserts the comment leader, so a Commentary toggle would
+" uncomment the new line rather than comment it.
+function! s:InsertReviewComment(above) abort
   let l:indent = matchstr(getline('.'), '^\s*')
   let l:cms = empty(&commentstring) ? '%s' : &commentstring
   let [l:left, l:right] = split(l:cms, '%s', 1)
   let l:left = substitute(l:left, '\S\zs$', ' ', '')
   let l:right = substitute(l:right, '^\ze\S', ' ', '')
-  call append(line('.') - 1, l:indent . l:left . 'REVIEW: ' . l:right)
-  call cursor(line('.') - 1, strlen(l:indent . l:left . 'REVIEW: ') + 1)
+  let l:lnum = a:above ? line('.') - 1 : line('.')
+  call append(l:lnum, l:indent . l:left . 'REVIEW: ' . l:right)
+  call cursor(l:lnum + 1, strlen(l:indent . l:left . 'REVIEW: ') + 1)
   " A normal-mode cursor cannot rest past the last character, so with no
   " closing marker the cursor is pulled back onto the trailing space and a
   " plain startinsert would type in front of it.
@@ -72,4 +73,5 @@ function! s:InsertReviewComment() abort
     startinsert
   endif
 endfunction
-nnoremap ,rc <Cmd>call <SID>InsertReviewComment()<CR>
+nnoremap ,rc <Cmd>call <SID>InsertReviewComment(0)<CR>
+nnoremap ,Rc <Cmd>call <SID>InsertReviewComment(1)<CR>
